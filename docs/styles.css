@@ -91,6 +91,19 @@ a { color: inherit; }
 }
 .skip:focus { left: 12px; top: 12px; }
 
+/* How far down the page you are — one hairline, no numbers. */
+.progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 90;
+  background: linear-gradient(90deg, #7cc2ff, #a89bff);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .wrap {
   width: 100%;
   max-width: var(--wrap);
@@ -471,6 +484,12 @@ code {
 .ic svg { width: 17px; height: 17px; }
 
 .cell-shot {
+  display: block;
+  /* The width/height attributes keep the layout from jumping, but height must
+     be released or the browser keeps the 950px attribute height and the shot
+     gets stretched and clipped inside the card. */
+  width: 100%;
+  height: auto;
   margin-top: 18px;
   border-radius: 10px;
   border: 1px solid var(--border-strong);
@@ -518,34 +537,71 @@ code {
 
 /* ── Gallery ────────────────────────────────────────────────────────── */
 
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+/* The app tour: six tabs, one framed screenshot that cross-fades. */
+
+.tour-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
 }
 
-.shot { margin: 0; }
+.tour-tab {
+  padding: 9px 17px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 160ms var(--ease), background 160ms var(--ease),
+    border-color 160ms var(--ease), box-shadow 160ms var(--ease),
+    transform 160ms var(--ease);
+}
+.tour-tab:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.tour-tab[aria-selected="true"] {
+  color: #061321;
+  background: linear-gradient(180deg, #7cc2ff, #4d9fe8);
+  border-color: #8ccbff;
+  box-shadow: 0 10px 26px -12px rgba(var(--accent-rgb), 0.9);
+}
+
+.tour-stage { margin: 0; }
+
 .shot-btn {
   display: block;
   width: 100%;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--r);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
   background: var(--bg-card);
   overflow: hidden;
   cursor: zoom-in;
-  transition: border-color 200ms var(--ease), transform 200ms var(--ease),
-    box-shadow 200ms var(--ease);
+  box-shadow: var(--shadow);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
 }
 .shot-btn:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
+  border-color: #3d4a5c;
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(var(--accent-rgb), 0.18);
 }
-.shot-btn img { width: 100%; height: auto; }
-.shot figcaption {
-  margin-top: 10px;
-  font-size: 0.84rem;
+.shot-btn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 180ms var(--ease);
+}
+.shot-btn img.is-out { opacity: 0; }
+
+.tour-stage figcaption {
+  margin-top: 12px;
+  font-size: 0.86rem;
   color: var(--text-faint);
 }
 
@@ -835,7 +891,7 @@ footer {
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .frame { transform: none; }
-  .btn, .cell, .shot-btn, .mcta, .totop { transition: none; }
+  .btn, .cell, .shot-btn, .shot-btn img, .tour-tab, .mcta, .totop { transition: none; }
 }
 
 /* ── Responsive ─────────────────────────────────────────────────────── */
@@ -859,7 +915,14 @@ footer {
   .bento { grid-template-columns: minmax(0, 1fr); }
   .cell, .cell-wide { grid-column: span 1; }
   .steps { grid-template-columns: minmax(0, 1fr); }
-  .gallery { grid-template-columns: minmax(0, 1fr); }
+  .tour-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -18px 16px;
+    padding: 0 18px 6px;
+    scrollbar-width: none;
+  }
+  .tour-tabs::-webkit-scrollbar { display: none; }
   .honest { grid-template-columns: minmax(0, 1fr); }
   .dl-choices { grid-template-columns: minmax(0, 1fr); }
   .chips li { font-size: 0.74rem; }
