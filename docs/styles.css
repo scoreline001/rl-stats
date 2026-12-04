@@ -465,6 +465,9 @@ code {
 
 .cell-wide { grid-column: span 4; }
 
+/* A full-width card, so a short final feature never leaves dead columns. */
+.cell-6 { grid-column: 1 / -1; }
+
 .cell-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 
 .cell h3 { font-size: 1.02rem; font-weight: 650; }
