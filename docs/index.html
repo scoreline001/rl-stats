@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0d12" />
 <meta name="color-scheme" content="dark" />
 <link rel="canonical" href="https://scoreline001.github.io/rl-stats/" />
-<link rel="icon" type="image/png" href="logo-64.png" />
+<link rel="icon" type="image/png" href="logo-64.png?v=2" />
 <link rel="apple-touch-icon" href="logo-180.png" />
 
 <meta property="og:type" content="website" />
@@ -23,7 +23,7 @@
 <!-- The reveal animation only ever hides content while JS is running: the "js"
      class gates it, and a timer un-hides everything as a safety net. -->
 <script>document.documentElement.classList.add('js');</script>
-<link rel="stylesheet" href="styles.css?v=3" />
+<link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
 
@@ -39,7 +39,7 @@
 <header class="nav" id="nav">
   <div class="wrap nav-inner">
     <a class="brand" href="#top" aria-label="scoreline — RL Stats, home">
-      <img src="logo.png" alt="" width="30" height="30" />
+      <img src="logo-180.png" alt="" width="30" height="30" />
       <span class="brand-name">scoreline</span>
       <span class="tag">RL Stats</span>
     </a>
@@ -141,6 +141,7 @@
             <h3>Teammate win rates</h3>
           </div>
           <p>See who you actually win with, sorted by how often you play together — both numbers, never just the flattering one.</p>
+          <img class="cell-shot" src="shots/teammates.png?v=2" alt="Win rate with each teammate, with the game count beside it." width="1680" height="950" loading="lazy" decoding="async" />
         </article>
 
         <article class="cell reveal">
@@ -191,7 +192,7 @@
           <p>Turn the last 7 or 30 days into one block: win rate, best and current streak, and how it compares with the window before.</p>
         </article>
 
-        <article class="cell reveal">
+        <article class="cell cell-6 reveal">
           <div class="cell-head">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8"/><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01"/><path d="M18 15h.01"/></svg></span>
             <h3>Your record, on Discord</h3>
@@ -407,7 +408,7 @@
   <div class="wrap foot-inner">
     <div class="foot-top">
       <a class="brand" href="#top">
-        <img src="logo.png" alt="" width="26" height="26" />
+        <img src="logo-180.png" alt="" width="26" height="26" />
         <span class="brand-name">scoreline</span>
         <span class="tag">RL Stats</span>
       </a>
@@ -629,6 +630,31 @@
           select(target);
         });
       });
+    }
+
+    // The headline numbers count up the first time they are on screen.
+    var facts = document.querySelectorAll('.fact-n');
+    if (facts.length && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var countUp = function (el) {
+        var target = parseInt(String(el.textContent).replace(/[^0-9]/g, ''), 10);
+        if (!isFinite(target) || target < 4) return;
+        var from = performance.now();
+        var step = function (now) {
+          var p = Math.min(1, (now - from) / 900);
+          el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) requestAnimationFrame(step);
+          else el.textContent = String(target);
+        };
+        requestAnimationFrame(step);
+      };
+      var factObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          factObs.unobserve(en.target);
+          countUp(en.target);
+        });
+      }, { threshold: 0.7 });
+      Array.prototype.forEach.call(facts, function (el) { factObs.observe(el); });
     }
 
     var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
