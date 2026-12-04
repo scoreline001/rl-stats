@@ -29,6 +29,8 @@
 
 <a class="skip" href="#top">Skip to content</a>
 
+<div class="progress" id="progress" aria-hidden="true"></div>
+
 <!--
   Download links point at GitHub Releases for scoreline001/rl-stats. The static
   hrefs are the fallback; a small script upgrades them to the exact asset URL
@@ -235,32 +237,42 @@
       <div class="head reveal">
         <span class="eyebrow">Screenshots</span>
         <h2>What it looks like.</h2>
-        <p>A dark, quiet dashboard built to be read at a glance after a match. Click any shot to enlarge.</p>
+        <p>Six views of one window. Pick a tab — or click the shot to open it full size.</p>
       </div>
-      <div class="gallery">
-        <figure class="shot reveal">
-          <button class="shot-btn" type="button" data-full="shots/drawer.png?v=2" aria-label="Enlarge: match detail drawer">
-            <img src="shots/drawer.png?v=2" alt="The match detail drawer: both teams, every goal, ball speeds." width="1680" height="950" loading="lazy" decoding="async" />
+
+      <div class="tour reveal" data-tour>
+        <div class="tour-tabs" role="tablist" aria-label="App views">
+          <button class="tour-tab" type="button" role="tab" aria-selected="true"
+            data-src="shots/overview.png?v=2"
+            data-alt="Overview: today's session, streaks, win rate by mode and a 14-day chart."
+            data-cap="Today's session, the headline numbers, win rate by mode and the last 14 days.">Overview</button>
+          <button class="tour-tab" type="button" role="tab" aria-selected="false"
+            data-src="shots/matches.png?v=2"
+            data-alt="Match history with filters and export."
+            data-cap="The whole history: filter by queue, teammate or date, then export it.">History</button>
+          <button class="tour-tab" type="button" role="tab" aria-selected="false"
+            data-src="shots/live.png?v=2"
+            data-alt="Live match card with both teams and the running score."
+            data-cap="While you're in a game: the score, the clock and both teams, kept up to date.">Live match</button>
+          <button class="tour-tab" type="button" role="tab" aria-selected="false"
+            data-src="shots/drawer.png?v=2"
+            data-alt="The match detail drawer: both teams, every goal, ball speeds."
+            data-cap="Open any match for the full scoreboard — both teams, each goal and the ball speed.">Match detail</button>
+          <button class="tour-tab" type="button" role="tab" aria-selected="false"
+            data-src="shots/teammates.png?v=2"
+            data-alt="Win rate with each teammate, with the game count beside it."
+            data-cap="Win rate with each teammate, with the game count beside it.">Teammates</button>
+          <button class="tour-tab" type="button" role="tab" aria-selected="false"
+            data-src="shots/settings.png?v=2"
+            data-alt="Settings, including language and the Rocket League config folder."
+            data-cap="Setup checks, language, and a manual config-folder field for unusual installs.">Settings</button>
+        </div>
+
+        <figure class="tour-stage">
+          <button class="shot-btn tour-shot" type="button" data-full="shots/overview.png?v=2" aria-label="Enlarge: overview">
+            <img id="tour-img" src="shots/overview.png?v=2" alt="Overview: today's session, streaks, win rate by mode and a 14-day chart." width="1680" height="950" fetchpriority="high" decoding="async" />
           </button>
-          <figcaption>Open any match for the full scoreboard — both teams, each goal and the ball speed.</figcaption>
-        </figure>
-        <figure class="shot reveal">
-          <button class="shot-btn" type="button" data-full="shots/matches.png?v=2" aria-label="Enlarge: match history">
-            <img src="shots/matches.png?v=2" alt="Match history with filters and export." width="1680" height="950" loading="lazy" decoding="async" />
-          </button>
-          <figcaption>The history: filter by queue, teammate or date, then export.</figcaption>
-        </figure>
-        <figure class="shot reveal">
-          <button class="shot-btn" type="button" data-full="shots/teammates.png?v=2" aria-label="Enlarge: teammate win rates">
-            <img src="shots/teammates.png?v=2" alt="Win rate with teammates." width="1680" height="950" loading="lazy" decoding="async" />
-          </button>
-          <figcaption>Win rate with each teammate, with the game count beside it.</figcaption>
-        </figure>
-        <figure class="shot reveal">
-          <button class="shot-btn" type="button" data-full="shots/settings.png?v=2" aria-label="Enlarge: settings screen">
-            <img src="shots/settings.png?v=2" alt="Settings, including language and the Rocket League config folder." width="1680" height="950" loading="lazy" decoding="async" />
-          </button>
-          <figcaption>Built-in setup checks, language, and a manual config-folder field.</figcaption>
+          <figcaption id="tour-cap">Today's session, the headline numbers, win rate by mode and the last 14 days.</figcaption>
         </figure>
       </div>
     </div>
@@ -575,6 +587,50 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
     }
 
+    // The app tour: tabs swap one big, framed screenshot.
+    var tour = document.querySelector('[data-tour]');
+    if (tour) {
+      var tourImg = tour.querySelector('#tour-img');
+      var tourCap = tour.querySelector('#tour-cap');
+      var tourShot = tour.querySelector('.tour-shot');
+      var tourTabs = Array.prototype.slice.call(tour.querySelectorAll('.tour-tab'));
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var select = function (tab) {
+        if (tab.getAttribute('aria-selected') === 'true') return;
+        tourTabs.forEach(function (t) {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        var swap = function () {
+          tourImg.src = tab.dataset.src;
+          tourImg.alt = tab.dataset.alt || '';
+          tourShot.dataset.full = tab.dataset.src;
+          tourShot.setAttribute('aria-label', 'Enlarge: ' + tab.textContent.trim().toLowerCase());
+          if (tourCap) tourCap.textContent = tab.dataset.cap || '';
+          tourImg.classList.remove('is-out');
+        };
+        var next = new Image();
+        next.onload = function () {
+          if (reduceMotion) { swap(); return; }
+          tourImg.classList.add('is-out');
+          window.setTimeout(swap, 130);
+        };
+        next.onerror = swap;
+        next.src = tab.dataset.src;
+      };
+      tourTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () { select(tab); });
+        tab.addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          var i = tourTabs.indexOf(tab);
+          var step = e.key === 'ArrowRight' ? 1 : tourTabs.length - 1;
+          var target = tourTabs[(i + step) % tourTabs.length];
+          target.focus();
+          select(target);
+        });
+      });
+    }
+
     var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
     if ('IntersectionObserver' in window && links.length) {
       var map = {};
@@ -597,14 +653,20 @@
     var totop = document.getElementById('totop');
     var mcta = document.getElementById('mcta');
     var nav = document.getElementById('nav');
+    var progress = document.getElementById('progress');
     var hero = document.querySelector('.hero');
     var onScroll = function () {
       var y = window.scrollY || window.pageYOffset;
       if (totop) totop.classList.toggle('show', y > 900);
       if (mcta && hero) mcta.classList.toggle('show', y > hero.offsetHeight * 0.8);
       if (nav) nav.classList.toggle('stuck', y > 8);
+      if (progress) {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+      }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     onScroll();
     if (totop) {
       totop.addEventListener('click', function () {
