@@ -1,384 +1,618 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>scoreline — Rocket League win/loss tracker</title>
-<meta name="description" content="scoreline turns the stats Rocket League already exports into a clean match history: win rate, streaks, goals, teammates and a live scoreboard. Read-only, on your PC, no account.">
-<meta name="theme-color" content="#0b1020">
-<link rel="canonical" href="https://scoreline001.github.io/rl-stats/">
-<link rel="icon" type="image/png" href="logo-64.png">
-<link rel="apple-touch-icon" href="logo-180.png">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="scoreline">
-<meta property="og:url" content="https://scoreline001.github.io/rl-stats/">
-<meta property="og:title" content="scoreline — Rocket League win/loss tracker">
-<meta property="og:description" content="Every match. Written down. Read-only, offline, no account.">
-<meta property="og:image" content="https://scoreline001.github.io/rl-stats/shots/overview.png">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"scoreline","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","description":"Rocket League win/loss tracker. Read-only, offline, no account.","downloadUrl":"https://github.com/scoreline001/rl-stats/releases/latest","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap">
-<style>
-:root{--ink:#0b1020;--panel:#121a2e;--panel2:#18223a;--line:#243049;--text:#eaf0ff;--dim:#a3b2cf;--blue:#3d8bff;--orange:#ff8a3d;--win:#4ade80;
---head:"Chakra Petch","Segoe UI",Arial,sans-serif;--body:"Manrope",system-ui,"Segoe UI",sans-serif;--r:12px}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--ink);color:var(--text);font:400 16px/1.65 var(--body)}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-background-image:linear-gradient(rgba(140,170,230,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,230,.06) 1px,transparent 1px);background-size:64px 64px;
--webkit-mask-image:radial-gradient(120% 80% at 50% 0%,#000 25%,transparent 80%);mask-image:radial-gradient(120% 80% at 50% 0%,#000 25%,transparent 80%)}
-body:after{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;will-change:transform;
-background:radial-gradient(40% 35% at 25% 20%,rgba(61,139,255,.22),transparent 70%),radial-gradient(38% 34% at 78% 30%,rgba(255,138,61,.17),transparent 70%),radial-gradient(45% 40% at 50% 90%,rgba(61,139,255,.1),transparent 70%);animation:drift 26s ease-in-out infinite alternate}
-a{color:var(--blue)}img{max-width:100%;height:auto}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-nav{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav{display:flex;align-items:center;gap:20px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font:700 22px var(--head);letter-spacing:.02em}
-.brand img{width:30px;height:30px}
-.links{display:flex;gap:22px;margin-left:auto}.links a{color:var(--dim);text-decoration:none;font-size:15px}.links a:hover{color:var(--text)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;font:600 16px var(--body);text-decoration:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
-.btn:hover{border-color:#3a4a6e}
-.btn-go{background:var(--blue);border-color:var(--blue);color:#06101f;font-weight:600}.btn-go:hover{background:#5a9dff;border-color:#5a9dff}
-.nav .btn{padding:8px 16px;font-size:15px}
-.hero{text-align:center;padding:64px 0 20px}
-.pill{display:inline-block;padding:4px 14px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--dim);font-size:14px}
-.pill b{color:var(--win);font-weight:600}
-h1{font:700 clamp(36px,8.4vw,84px)/1.02 var(--head);margin:18px 0 16px;text-transform:uppercase;letter-spacing:.01em}
-h1 .b,h1 .o{background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shine 6s linear infinite}
-h1 .b{background-image:linear-gradient(90deg,#3d8bff,#a6ceff,#3d8bff)}h1 .o{background-image:linear-gradient(90deg,#ff8a3d,#ffc79d,#ff8a3d)}
-.lead{max-width:640px;margin:0 auto 26px;color:var(--dim);font-size:18px}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.meta{margin:18px 0 0;color:var(--dim);font-size:14px}
-.frame{margin:44px auto 0;max-width:1000px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:0 30px 80px -30px rgba(61,139,255,.45),0 30px 80px -30px rgba(255,138,61,.35)}
-.frame:before{content:"";display:block;height:5px;background:linear-gradient(90deg,var(--blue) 50%,var(--orange) 50%)}
-.frame img{display:block;width:100%;aspect-ratio:1680/950;background:var(--panel)}
-.miss{padding:40px 20px;text-align:center;color:var(--dim);font-size:15px}
-.strip{margin-top:56px;border-block:1px solid var(--line);background:var(--panel)}
-.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
-.strip span{padding:16px 12px;text-align:center;font:600 14px var(--head);letter-spacing:.08em;text-transform:uppercase;border-left:1px solid var(--line);color:var(--dim)}
-.strip span:first-child{border-left:0}
-section{padding:76px 0}
-.eyebrow{font:700 13px var(--head);letter-spacing:.18em;text-transform:uppercase;color:var(--orange)}
-h2{font:700 clamp(28px,4.4vw,44px)/1.1 var(--head);margin:6px 0 10px;text-transform:uppercase}
-.sub{max-width:620px;color:var(--dim);margin:0 0 34px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;transition:border-color .15s,transform .15s}
-.card:hover{border-color:#3a4a6e;transform:translateY(-2px)}
-.card h3{font:700 20px var(--head);margin:0 0 6px;letter-spacing:.02em}
-.card p{margin:0;color:var(--dim);font-size:16px}
-.card:nth-child(odd){border-top:3px solid var(--blue)}.card:nth-child(even){border-top:3px solid var(--orange)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tabs button{padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--dim);font:600 15px var(--body);cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#06101f}
-.pane[hidden]{display:none}
-.pane a{display:block;text-decoration:none}
-.cap{margin:12px 2px 0;color:var(--dim);font-size:15px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;counter-increment:s}
-.step:before{content:counter(s);display:block;font:700 52px/1 var(--head);color:var(--blue);margin-bottom:8px}
-.step:nth-child(2):before{color:var(--orange)}
-.step h3{font:700 19px var(--head);margin:0 0 6px}.step p{margin:0;color:var(--dim);font-size:16px}
-.honest{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.honest .card{border-top:3px solid var(--line);border-left:3px solid #e3b341}
-.dl{background:linear-gradient(135deg,rgba(61,139,255,.16),rgba(255,138,61,.14)),var(--panel);border:1px solid var(--line);border-radius:18px;padding:44px 28px;text-align:center}
-.dl .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.dl small{display:block;margin-top:16px;color:var(--dim);font-size:14px}
-details{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin-bottom:10px}
-summary{cursor:pointer;padding:16px 20px;font-weight:600;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary:after{content:"+";float:right;color:var(--orange);font-size:22px;line-height:1}
-details[open] summary:after{content:"–"}
-details p{margin:0;padding:0 20px 18px;color:var(--dim);font-size:16px}
-code{background:var(--panel2);padding:2px 6px;border-radius:6px;font-size:.9em}
-footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--dim);font-size:14px}
-footer .wrap{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:center}
-footer p{flex-basis:100%;margin:0}
-footer a{color:var(--dim)}
-footer .credit{color:var(--text);font-weight:600;padding-top:14px;border-top:1px solid var(--line)}
-@media(max-width:860px){.grid,.steps,.honest{grid-template-columns:1fr}.strip .wrap{grid-template-columns:1fr 1fr}.strip span:nth-child(3){border-left:0}.strip span:nth-child(n+3){border-top:1px solid var(--line)}.links{display:none}.nav .btn{margin-left:auto}}
-.btn{transition:transform .15s,border-color .15s,background .15s}.btn:hover{transform:translateY(-2px)}
-.pill b{display:inline-block;animation:blink 2s ease-in-out infinite}
-/* The version pill is the way into the release notes. */
-.pill-btn{font:inherit;color:inherit;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
-.pill-btn:hover{border-color:#3a4a6e;color:var(--text)}
-.pill-btn .see{color:var(--blue)}
-.pill-btn .caret{font-size:11px;opacity:.7}
-.linky{background:none;border:0;padding:0;font:inherit;color:var(--blue);cursor:pointer;text-decoration:underline}
-/* Release notes. A native <dialog>, so Escape, the focus trap and the backdrop
-   are the browser's job rather than ours. */
-dialog.notes{width:min(660px,92vw);max-height:86vh;margin:auto;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:auto}
-dialog.notes::backdrop{background:rgba(4,7,13,.74)}
-dialog.notes[open]{animation:fade .2s ease-out}
-.nhead{position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
-.nhead h3{margin:0;font:700 22px var(--head)}
-.nhead p{margin:5px 0 0;color:var(--dim);font-size:14px}
-.nclose{flex:none;padding:7px 13px;font-size:15px;line-height:1}
-.nbody{padding:20px 24px 24px}
-.nbody ul{margin:0;padding:0;list-style:none;display:grid;gap:16px}
-.nbody li{position:relative;padding-left:26px;color:var(--dim);font-size:16px;line-height:1.5}
-.nbody li:before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
-.nbody li b{display:block;color:var(--text)}
-.nfoot{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
-.nfoot a{color:var(--blue)}
-.hero .wrap>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
-.hero .wrap>:nth-child(2){animation-delay:.08s}.hero .wrap>:nth-child(3){animation-delay:.18s}.hero .wrap>:nth-child(4){animation-delay:.28s}.hero .wrap>:nth-child(5){animation-delay:.36s}
-.hero .wrap>.frame{animation:rise .9s cubic-bezier(.2,.7,.2,1) .45s both,float 9s ease-in-out 1.5s infinite}
-.cta .btn-go{position:relative}.cta .btn-go:after{content:"";position:absolute;inset:0;border-radius:10px;border:2px solid var(--blue);pointer-events:none;animation:ring 2.8s ease-out infinite}
-.pane:not([hidden]){animation:fade .4s ease both}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .6s ease var(--d,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}.rv.in{opacity:1;transform:none}
-nav:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--blue),var(--orange));transform:scaleX(0);transform-origin:0 50%}
-@supports (animation-timeline:scroll()){nav:after{animation:prog linear both;animation-timeline:scroll(root)}}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes shine{to{background-position:-220% 0}}
-@keyframes drift{from{transform:translate3d(-3%,2%,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.08)}}
-@keyframes blink{50%{opacity:.3}}
-@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.18,1.5);opacity:0}}
-@keyframes prog{to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.rv{opacity:1!important;transform:none!important}html{scroll-behavior:auto}}
-</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>scoreline — RL Stats · Rocket League win/loss tracker</title>
+<meta name="description" content="scoreline reads the stats Rocket League already exports and turns them into a clean match history: win rate, streaks, goals, teammates and a live scoreboard. Read-only, on your PC, no account." />
+<meta name="theme-color" content="#0a0d12" />
+<meta name="color-scheme" content="dark" />
+<link rel="canonical" href="https://scoreline001.github.io/rl-stats/" />
+<link rel="icon" type="image/png" href="logo-64.png" />
+<link rel="apple-touch-icon" href="logo-180.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="scoreline — Rocket League win/loss tracker" />
+<meta property="og:description" content="Win rate, streaks, goals, teammates — read from the stats socket the game itself opens. Read-only, offline, no account." />
+<meta property="og:image" content="https://scoreline001.github.io/rl-stats/shots/overview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="scoreline — Rocket League win/loss tracker" />
+<meta name="twitter:description" content="Every match. Written down. Read-only, offline, no account." />
+<meta name="twitter:image" content="https://scoreline001.github.io/rl-stats/shots/overview.png" />
+
+<!-- The reveal animation only ever hides content while JS is running: the "js"
+     class gates it, and a timer un-hides everything as a safety net. -->
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<nav><div class="wrap nav">
-  <a class="brand" href="#top"><img src="logo-64.png" alt="" width="30" height="30">scoreline</a>
-  <div class="links"><a href="#features">Features</a><a href="#screens">Screenshots</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="https://github.com/scoreline001/rl-stats">GitHub</a></div>
-  <a class="btn btn-go js-setup" href="https://github.com/scoreline001/rl-stats/releases/latest">Download</a>
-</div></nav>
 
-<header class="hero" id="top"><div class="wrap">
-  <button type="button" class="pill pill-btn js-notes" aria-haspopup="dialog" aria-controls="notes"><b>●</b> <span class="js-ver">v1.1.1</span> · <span class="see">what's new</span> <span class="caret">▾</span></button>
-  <h1><span class="b">Every match.</span><br><span class="o">Written down.</span></h1>
-  <p class="lead">scoreline reads the stats Rocket League already exports and turns them into a clean history: win rate, streaks, goals, teammates and a live scoreboard over the game. On your PC. No account, no cloud.</p>
-  <div class="cta">
-    <a class="btn btn-go js-setup" href="https://github.com/scoreline001/rl-stats/releases/latest">Download for Windows</a>
-    <a class="btn" href="#screens">See screenshots</a>
-  </div>
-  <p class="meta">Free · Windows 10 / 11 (64-bit) · English &amp; Français · Read-only</p>
-  <div class="frame"><img src="shots/overview.png" width="1680" height="950" alt="The scoreline overview: today's session, wins, losses, win rate and streaks." fetchpriority="high"></div>
-</div></header>
-
-<div class="strip"><div class="wrap"><span>Never touches the game</span><span>No account, no cloud</span><span>Works offline</span><span>Updates itself</span></div></div>
-
-<section id="features"><div class="wrap">
-  <div class="eyebrow">Features</div><h2>Everything you'd track by hand.</h2>
-  <p class="sub">No macros, no scoreboard screenshots, no spreadsheet. Open the app and the numbers are already there.</p>
-  <div class="grid">
-    <article class="card"><h3>Live match card</h3><p>The running score and a goal flash the moment a goal lands, for both teams.</p></article>
-    <article class="card"><h3>The arena, pictured</h3><p>All fifty arenas, correctly named: the live card sits on the map you just loaded, the recap keeps it behind the score, and every history row is a banner of where it was played.</p></article>
-    <article class="card"><h3>Full match history</h3><p>Mode, score, goals, assists, shots and saves for every game, each row a banner of the arena it was played on. Filter by queue, teammate or date, then export to JSON or CSV.</p></article>
-    <article class="card"><h3>Today at a glance</h3><p>Wins, losses and streak for the session, your last 20 results, and your record in every mode.</p></article>
-    <article class="card"><h3>Teammate win rates</h3><p>See who you actually win with, sorted by games together. Both numbers, never just the flattering one.</p></article>
-    <article class="card"><h3>Discord Rich Presence</h3><p>Optional: your Discord profile shows the mode and live score during a game, then your last result and today's record. Off by default.</p></article>
-    <article class="card"><h3>In-game overlay</h3><p>A tiny always-on-top scoreboard for any corner. It never steals focus from Rocket League.</p></article>
-    <article class="card"><h3>Lite mode</h3><p>Turns off animation and glow and updates less often, for older or low-spec PCs.</p></article>
-    <article class="card"><h3>Starts with Windows</h3><p>One checkbox launches scoreline when you sign in, so the first match of the day is recorded like every other.</p></article>
-  </div>
-</div></section>
-
-<section id="screens"><div class="wrap">
-  <div class="eyebrow">Screenshots</div><h2>What it looks like.</h2>
-  <p class="sub">A dark, quiet dashboard built to be read at a glance after a match. Click an image to open it full size.</p>
-  <div class="tabs" role="tablist" aria-label="Screenshots"></div>
-  <div class="panes">
-    <div class="pane" data-t="Overview"><a href="shots/overview.png" target="_blank" rel="noopener"><div class="frame"><img src="shots/overview.png" width="1680" height="950" alt="Overview: session, streaks, win rate by mode and a 14-day chart."></div></a><p class="cap">Your session, streaks and win rate by mode.</p></div>
-    <div class="pane" data-t="Live match" hidden><a href="shots/live.png" target="_blank" rel="noopener"><div class="frame"><img src="shots/live.png" width="1680" height="950" alt="The live match card during a game."></div></a><p class="cap">A live card keeps the running score while you play.</p></div>
-    <div class="pane" data-t="History" hidden><a href="shots/matches.png" target="_blank" rel="noopener"><div class="frame"><img src="shots/matches.png" width="1680" height="950" alt="Match history with filters."></div></a><p class="cap">Filter by queue, teammate or date, then export.</p></div>
-    <div class="pane" data-t="Match detail" hidden><a href="shots/drawer.png" target="_blank" rel="noopener"><div class="frame"><img src="shots/drawer.png" width="1680" height="950" alt="Match detail: both teams, every goal, ball speeds."></div></a><p class="cap">Open any match for the full scoreboard, each goal and its ball speed.</p></div>
-    <div class="pane" data-t="Teammates" hidden><a href="shots/teammates.png" target="_blank" rel="noopener"><div class="frame"><img src="shots/teammates.png" width="1680" height="950" alt="Win rate with each teammate."></div></a><p class="cap">Win rate with each teammate, sorted by games together.</p></div>
-    <div class="pane" data-t="Settings" hidden><a href="shots/settings.png" target="_blank" rel="noopener"><div class="frame"><img src="shots/settings.png" width="1680" height="950" alt="Settings: name, lite mode, language and overlay."></div></a><p class="cap">Name picker, lite mode, language and overlay options.</p></div>
-  </div>
-</div></section>
-
-<section id="how"><div class="wrap">
-  <div class="eyebrow">How it works</div><h2>Three steps. Then it just runs.</h2>
-  <p class="sub">scoreline doesn't hook the game or read its memory. Rocket League already opens a local stats socket, and scoreline simply listens to it.</p>
-  <div class="steps">
-    <div class="step"><h3>Let the game write its config</h3><p>Open Rocket League once so it creates its stats API file. scoreline finds it by itself on Steam and Epic.</p></div>
-    <div class="step"><h3>Start scoreline</h3><p>It connects to the socket the game opens on your own PC. Nothing is injected and no game files change.</p></div>
-    <div class="step"><h3>Play</h3><p>Every match lands in your history as it ends, and the live card keeps score while you play.</p></div>
-  </div>
-</div></section>
-
-<section id="straight"><div class="wrap">
-  <div class="eyebrow">Straight talk</div><h2>What it doesn't do.</h2>
-  <p class="sub">An honest tracker is worth more than an optimistic one.</p>
-  <div class="honest">
-    <article class="card"><h3>No touching the game</h3><p>No injection, no memory reading, no game-file edits. Only the local stats socket.</p></article>
-    <article class="card"><h3>No phoning home</h3><p>No account, no server. Your matches stay in a folder on your PC, and you can export them any time. The one exception is optional and off by default: Discord Rich Presence, which only sends the two short lines it shows on your profile.</p></article>
-    <article class="card"><h3>No rank or MMR</h3><p>The game doesn't export it, so scoreline shows nothing instead of a guess (for now).</p></article>
-  </div>
-</div></section>
-
-<section id="download"><div class="wrap"><div class="dl">
-  <div class="eyebrow">Download</div>
-  <h2>Get scoreline for Windows</h2>
-  <p class="sub" style="margin:0 auto">Windows 10 or 11, 64-bit. Take the installer for automatic updates, or the portable build if you'd rather not install anything.</p>
-  <div class="row">
-    <a class="btn btn-go js-setup" href="https://github.com/scoreline001/rl-stats/releases/latest">Download installer <span class="js-setup-size"></span></a>
-    <a class="btn js-portable" href="https://github.com/scoreline001/rl-stats/releases/latest">Download portable <span class="js-portable-size"></span></a>
-  </div>
-  <small>Version <span class="js-ver">v1.1.1</span> · <button type="button" class="linky js-notes" aria-haspopup="dialog" aria-controls="notes">what's new</button> · <a href="https://github.com/scoreline001/rl-stats/releases">all releases on GitHub</a></small>
-</div></div></section>
-
-<section id="faq"><div class="wrap">
-  <div class="eyebrow">FAQ</div><h2>Questions people ask first.</h2><div style="height:20px"></div>
-  <details><summary>Is it safe? Does it change anything in the game?</summary><p>It only reads. scoreline connects to the local stats socket Rocket League opens and never injects, reads memory or edits game files. Close the app and the game is untouched.</p></details>
-  <details><summary>Why is there no rank or MMR?</summary><p>The game doesn't export it. The stats contain wins, losses, goals and the like, but no rank. Rather than estimate, scoreline says so plainly.</p></details>
-  <details><summary>Does it work with Steam and Epic?</summary><p>Both. It checks your Steam libraries, the Epic launcher and your Documents folder. For an unusual install, add its <code>TAGame\Config</code> folder in Settings.</p></details>
-  <details><summary>Where is my data stored?</summary><p>On your PC, in <code>%APPDATA%\scoreline</code>. Nothing is uploaded, and you can export your history to JSON or CSV from the Matches tab.</p></details>
-  <details><summary>Will Windows or my antivirus complain?</summary><p>SmartScreen may say "unknown publisher" because releases aren't code-signed (a certificate costs money). Click <strong>More info → Run anyway</strong>. scoreline isn't open source, so download it only from GitHub Releases.</p></details>
-  <details><summary>Which languages?</summary><p>English and French, switchable in Settings.</p></details>
-  <details><summary>What does the Discord status share?</summary><p>Only what you can see on your profile: the mode and score while a match runs, then your last result and today's win/loss. It is off by default, needs a Discord application ID you create yourself, and is the app's only outbound connection. Turn it off in Settings whenever you like.</p></details>
-</div></section>
-
-<footer><div class="wrap">
-  <a class="brand" href="#top"><img src="logo-64.png" alt="" width="26" height="26">scoreline</a>
-  <a href="https://github.com/scoreline001/rl-stats">GitHub</a>
-  <a href="https://github.com/scoreline001/rl-stats/issues">Report a bug</a>
-  <p>A Rocket League™ win/loss tracker. Not affiliated with or endorsed by Psyonix or Epic Games.</p>
-  <p class="credit">Made by Cl4s1qu3 · Discord: qx_i</p>
-  <p class="copyright">© 2026 Cl4s1qu3. All rights reserved. No copying, modification, redistribution or resale without written permission.</p>
-</div></footer>
+<a class="skip" href="#top">Skip to content</a>
 
 <!--
-  Release notes. The version pill (and the line under the download buttons)
-  opens this: a short, hand-written list of what changed in the version the
-  page is advertising. Kept in the page rather than fetched, so it reads the
-  same whether or not the GitHub API answers.
+  Download links point at GitHub Releases for scoreline001/rl-stats. The static
+  hrefs are the fallback; a small script upgrades them to the exact asset URL
+  (and fills version / size / date) if GitHub answers.
 -->
-<dialog class="notes" id="notes" aria-labelledby="notes-title">
-  <div class="nhead">
-    <div>
-      <h3 id="notes-title">What's new</h3>
-      <p id="notes-sub"></p>
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="scoreline — RL Stats, home">
+      <img src="logo.png" alt="" width="30" height="30" />
+      <span class="brand-name">scoreline</span>
+      <span class="tag">RL Stats</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#screens">Screenshots</a>
+      <a href="#straight">Straight talk</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="ghost-link js-stars" href="https://github.com/scoreline001/rl-stats" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn btn-primary btn-sm" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+        Download
+      </a>
     </div>
-    <button type="button" class="btn nclose" id="notes-close" aria-label="Close">✕</button>
   </div>
-  <div class="nbody" id="notes-body"></div>
-</dialog>
+</header>
+
+<main id="top">
+
+  <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="js-version">v1.1.1</span>
+          <span class="pill-sep" aria-hidden="true">·</span>
+          <span>out now on GitHub</span>
+        </div>
+        <h1>Every match.<br /><span class="hl">Written&nbsp;down.</span></h1>
+        <p class="lead">
+          scoreline reads the stats Rocket League already exports and turns them into a
+          clean history — win rate, streaks, goals, teammates and a live scoreboard over
+          the game. On your PC. No account, no cloud, no guessing.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary btn-lg js-dl-setup" href="https://github.com/scoreline001/rl-stats/releases/latest">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            Download for Windows
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#features">See what it does</a>
+        </div>
+        <ul class="chips" aria-label="At a glance">
+          <li>Free</li>
+          <li>Windows 10 / 11 · 64-bit</li>
+          <li>English &amp; Français</li>
+          <li class="chip-good">Read-only</li>
+        </ul>
+      </div>
+
+      <div class="hero-shot">
+        <div class="frame">
+          <div class="frame-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="frame-title">scoreline — RL Stats</span>
+          </div>
+          <img src="shots/overview.png?v=2" alt="The scoreline overview: today's session, wins and losses, win rate, streaks and goals." width="1680" height="950" fetchpriority="high" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Numbers ──────────────────────────────────────────────────────── -->
+  <section class="facts" aria-label="At a glance">
+    <div class="wrap facts-inner">
+      <div class="fact"><span class="fact-n">50</span><span class="fact-l">arenas named and drawn</span></div>
+      <div class="fact"><span class="fact-n">0</span><span class="fact-l">processes attached to the game</span></div>
+      <div class="fact"><span class="fact-n">0</span><span class="fact-l">accounts to create</span></div>
+      <div class="fact"><span class="fact-n">2</span><span class="fact-l">languages, English &amp; French</span></div>
+    </div>
+  </section>
+
+  <!-- ── Features (bento) ─────────────────────────────────────────────── -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Features</span>
+        <h2>Everything you'd track by hand, tracked already.</h2>
+        <p>No macros, no screenshots of the scoreboard, no spreadsheet. Open the app and the numbers are there.</p>
+      </div>
+
+      <div class="bento">
+        <article class="cell cell-wide reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></span>
+            <h3>A live match card</h3>
+          </div>
+          <p>While a match runs: the running score, the current result, and a goal flash the moment a goal lands — for both sides.</p>
+          <img class="cell-shot" src="shots/live.png?v=2" alt="The live match card during a game." width="1680" height="950" loading="lazy" decoding="async" />
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+            <h3>Teammate win rates</h3>
+          </div>
+          <p>See who you actually win with, sorted by how often you play together — both numbers, never just the flattering one.</p>
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M3 14h4"/><path d="M5 12v4"/></svg></span>
+            <h3>Party or random?</h3>
+          </div>
+          <p>Confirmed by one click, or inferred from party-leader flags. When the game doesn't say, it admits it instead of guessing.</p>
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>
+            <h3>Full match history</h3>
+          </div>
+          <p>Mode, score, goals, assists, saves and duration for every game. Filter by queue, teammate or date, then export to JSON or CSV.</p>
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></span>
+            <h3>An overlay over the game</h3>
+          </div>
+          <p>A tiny always-on-top scoreboard for any of nine corners. It never steals focus, and lite mode keeps it out of the way.</p>
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.4-8 12-8 12S4 14.4 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <h3>Every arena, with its picture</h3>
+          </div>
+          <p>The live card sits on the map you just loaded, the recap keeps it behind the score, and each history row is a banner of where it was played. An arena the game never reported gets no picture.</p>
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="5"/><path d="M19 3l1.5 1.5L23 2"/></svg></span>
+            <h3>Your name, remembered</h3>
+          </div>
+          <p>Pick your in-game name once from the list of players the app has seen. Every match you already played is re-attributed — nothing recorded before is lost.</p>
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg></span>
+            <h3>Weekly &amp; monthly reports</h3>
+          </div>
+          <p>Turn the last 7 or 30 days into one block: win rate, best and current streak, and how it compares with the window before.</p>
+        </article>
+
+        <article class="cell reveal">
+          <div class="cell-head">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8"/><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01"/><path d="M18 15h.01"/></svg></span>
+            <h3>Your record, on Discord</h3>
+          </div>
+          <p>Optional Rich Presence: mode and live score during a game, then your last result and today's record. Off by default.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How it works ─────────────────────────────────────────────────── -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>Three steps. Then it just runs.</h2>
+        <p>scoreline doesn't hook the game or read its memory. Rocket League already exposes a local stats socket — scoreline simply listens to it.</p>
+      </div>
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-n" aria-hidden="true">1</span>
+          <h3>Let the game write its config</h3>
+          <p>Open Rocket League once so it creates its stats API file. scoreline finds it by itself — every Steam library, the Epic launcher's manifests, the real Documents folder (OneDrive too), and a bounded scan of your drives.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-n" aria-hidden="true">2</span>
+          <h3>Start scoreline</h3>
+          <p>It connects to the socket the game already opens on your own PC. Nothing is injected and no game files are changed.</p>
+        </li>
+        <li class="step reveal">
+          <span class="step-n" aria-hidden="true">3</span>
+          <h3>Play</h3>
+          <p>Every match lands in your history as it ends, and the live card keeps score while you're in a game.</p>
+        </li>
+      </ol>
+      <p class="hint reveal">Only if your install lives somewhere truly unusual does Settings offer a manual <code>TAGame\Config</code> folder field — everything else is automatic.</p>
+    </div>
+  </section>
+
+  <!-- ── Screenshots ──────────────────────────────────────────────────── -->
+  <section class="section" id="screens">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Screenshots</span>
+        <h2>What it looks like.</h2>
+        <p>A dark, quiet dashboard built to be read at a glance after a match. Click any shot to enlarge.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot reveal">
+          <button class="shot-btn" type="button" data-full="shots/drawer.png?v=2" aria-label="Enlarge: match detail drawer">
+            <img src="shots/drawer.png?v=2" alt="The match detail drawer: both teams, every goal, ball speeds." width="1680" height="950" loading="lazy" decoding="async" />
+          </button>
+          <figcaption>Open any match for the full scoreboard — both teams, each goal and the ball speed.</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <button class="shot-btn" type="button" data-full="shots/matches.png?v=2" aria-label="Enlarge: match history">
+            <img src="shots/matches.png?v=2" alt="Match history with filters and export." width="1680" height="950" loading="lazy" decoding="async" />
+          </button>
+          <figcaption>The history: filter by queue, teammate or date, then export.</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <button class="shot-btn" type="button" data-full="shots/teammates.png?v=2" aria-label="Enlarge: teammate win rates">
+            <img src="shots/teammates.png?v=2" alt="Win rate with teammates." width="1680" height="950" loading="lazy" decoding="async" />
+          </button>
+          <figcaption>Win rate with each teammate, with the game count beside it.</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <button class="shot-btn" type="button" data-full="shots/settings.png?v=2" aria-label="Enlarge: settings screen">
+            <img src="shots/settings.png?v=2" alt="Settings, including language and the Rocket League config folder." width="1680" height="950" loading="lazy" decoding="async" />
+          </button>
+          <figcaption>Built-in setup checks, language, and a manual config-folder field.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Straight talk ────────────────────────────────────────────────── -->
+  <section class="section" id="straight">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Straight talk</span>
+        <h2>What it doesn't do.</h2>
+        <p>An honest tracker is worth more than an optimistic one.</p>
+      </div>
+      <div class="honest">
+        <article class="card reveal">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            No touching the game
+          </h3>
+          <p>No injection, no memory reading, no game-file edits. It reads only the stats socket the game itself opens, on localhost.</p>
+        </article>
+        <article class="card reveal">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.3 2.4-2.6 3.7"/><path d="M6.6 6.6C4.4 8 3 10 2 12c1 2.5 5 7 10 7 1.4 0 2.7-.3 3.8-.9"/></svg>
+            No phoning home
+          </h3>
+          <p>No account and no server. Your matches and settings stay in a folder on your own PC, and you can export them any time. One thing is optional and off by default: Discord Rich Presence.</p>
+        </article>
+      </div>
+      <ul class="limits reveal">
+        <li><strong>No rank or MMR.</strong> The stats socket does not report ladder position, so the app does not fake one.</li>
+        <li><strong>Party vs random is inferred.</strong> The game does not say; the app shows how sure it is, and you can correct any match in one click.</li>
+        <li><strong>Only matches played while it runs get recorded.</strong> There is no backfill of matches from before you installed it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── Download ─────────────────────────────────────────────────────── -->
+  <section class="section" id="download">
+    <div class="wrap">
+      <div class="download reveal">
+        <div class="download-head">
+          <span class="eyebrow">Download</span>
+          <h2>Get scoreline for Windows</h2>
+          <p>Windows 10 or 11, 64-bit. Take the installer for automatic updates, or the portable build if you'd rather not install anything at all.</p>
+        </div>
+
+        <div class="dl-choices">
+          <div class="dl-choice">
+            <span class="dl-k">Installer <em>recommended</em></span>
+            <span class="dl-v js-setup-name">scoreline-setup-1.1.1-x64.exe</span>
+            <span class="dl-meta js-setup-size">start menu, uninstaller, auto-update</span>
+            <a class="btn btn-primary js-dl-setup" href="https://github.com/scoreline001/rl-stats/releases/latest">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              Download installer
+            </a>
+          </div>
+          <div class="dl-choice">
+            <span class="dl-k">Portable</span>
+            <span class="dl-v js-portable-name">scoreline-1.1.1-portable.exe</span>
+            <span class="dl-meta js-portable-size">single file, nothing installed</span>
+            <a class="btn js-dl-portable" href="https://github.com/scoreline001/rl-stats/releases/latest">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              Download portable
+            </a>
+          </div>
+        </div>
+
+        <div class="download-foot">
+          <span class="pill"><span class="dot" aria-hidden="true"></span><span class="js-version">v1.1.1</span></span>
+          <button class="btn btn-ghost btn-sm" type="button" id="copy-link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copy-link-text">Copy download link</span>
+          </button>
+          <p class="dl-note js-date">Published on GitHub — <a href="https://github.com/scoreline001/rl-stats/releases">scoreline001/rl-stats</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FAQ ──────────────────────────────────────────────────────────── -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>Questions people ask first.</h2>
+      </div>
+      <div class="faq">
+        <details class="q reveal">
+          <summary>Is it safe? Does it change anything in the game?</summary>
+          <div class="a"><p>It only reads. scoreline connects to the local stats socket Rocket League itself opens and never injects, reads memory, or edits game files. Close the app and the game is untouched.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>Do I need Rocket League running?</summary>
+          <div class="a"><p>The app can be open any time. It records matches while you play; whatever you've already played stays in your history afterwards. The game has to be launched at least once before the stats API file exists.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>Why is there no rank or MMR shown?</summary>
+          <div class="a"><p>Because the game doesn't export it. The stats Rocket League writes contain wins, losses, goals and the like — but no rank. Rather than estimate, scoreline says so plainly.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>Does it work with Steam and Epic?</summary>
+          <div class="a"><p>Both. scoreline reads every Steam library folder (including libraries on other drives), the Epic Games Launcher's own manifests, and your real Documents folder — wherever the config lives, it's found automatically. If an install is somewhere truly unusual, add its <code>TAGame\Config</code> folder in Settings.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>Where is my data stored?</summary>
+          <div class="a"><p>In a folder on your PC under your user profile (<code>%APPDATA%\scoreline</code>). Nothing is uploaded anywhere, and you can export the whole history to JSON or CSV from the Matches tab.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>What languages does it support?</summary>
+          <div class="a"><p>English and French, switchable in Settings.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>How does auto-update work?</summary>
+          <div class="a"><p>With the installer build, scoreline checks for a new version shortly after launch and then every few hours. It downloads quietly in the background and offers a restart once it's ready — never during a match. Portable builds open the download page instead.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>What does the Discord status share?</summary>
+          <div class="a"><p>Only what you can see on your profile: the mode and score while a match runs, then your last result and today's win/loss. It is off by default, needs a Discord application ID you create yourself, and is the app's only outbound connection. Turn it off whenever you like.</p></div>
+        </details>
+        <details class="q reveal">
+          <summary>Will my antivirus complain?</summary>
+          <div class="a"><p>Windows SmartScreen may warn "unknown publisher" because releases aren't code-signed — that's a certificate cost, not a red flag. Click <strong>More info → Run anyway</strong>. scoreline isn't open source, so download it only from GitHub Releases.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div class="foot-top">
+      <a class="brand" href="#top">
+        <img src="logo.png" alt="" width="26" height="26" />
+        <span class="brand-name">scoreline</span>
+        <span class="tag">RL Stats</span>
+      </a>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#screens">Screenshots</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/scoreline001/rl-stats" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+    <p class="fine">
+      A Rocket League™ win/loss tracker. Not affiliated with or endorsed by Psyonix or Epic Games.
+      Reads only the stats API the game itself exposes.
+    </p>
+    <p class="fine fine-strong">
+      <span class="made">Made by Youssef</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="js-version faint">v1.1.1</span>
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="copyright faint">© 2026 Cl4s1qu3. All rights reserved.</span>
+    </p>
+  </div>
+</footer>
+
+<!-- Lightbox: one overlay, images swapped in on click. -->
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" type="button" aria-label="Close">&times;</button>
+  <img alt="" />
+</div>
+
+<!-- Small-screen CTA: appears once the hero is scrolled past. -->
+<a class="mcta" id="mcta" href="#download">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+  Download scoreline
+</a>
+
+<button class="totop" id="totop" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+</button>
 
 <script>
-(function(){
-  var els=[].slice.call(document.querySelectorAll('.card,.step,details,.dl,section>.wrap>.eyebrow,section>.wrap>h2,section>.wrap>.sub')),shown=0;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
-  els.forEach(function(e,i){e.classList.add('rv');e.style.setProperty('--d',(i%3)*0.08+'s');});
-  function show(e){shown++;e.classList.add('in');setTimeout(function(){e.classList.remove('rv','in');e.style.removeProperty('--d');},1200);}
-  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){show(x.target);io.unobserve(x.target);}});},{rootMargin:'0px 0px -8% 0px'});
-  els.forEach(function(e){io.observe(e);});
-  setTimeout(function(){if(!shown)els.forEach(show);},2500);
-})();
-(function(){
-  // Screenshot tabs: every image is a normal <img>; tabs only toggle which pane is visible.
-  var panes=[].slice.call(document.querySelectorAll('.pane')),bar=document.querySelector('.tabs');
-  panes.forEach(function(p,i){
-    var b=document.createElement('button');b.type='button';b.role='tab';b.textContent=p.dataset.t;
-    b.setAttribute('aria-selected',i===0);
-    b.onclick=function(){panes.forEach(function(q,j){q.hidden=j!==i;});[].forEach.call(bar.children,function(x,j){x.setAttribute('aria-selected',j===i);});};
-    bar.appendChild(b);
-  });
-  // If an image can't load, say exactly what is missing instead of showing a broken icon.
-  document.querySelectorAll('img[src^="shots/"]').forEach(function(img){
-    img.addEventListener('error',function(){
-      var m=document.createElement('p');m.className='miss';
-      m.textContent='Image not found: '+img.getAttribute('src')+'. Upload the "shots" folder next to index.html.';
-      img.replaceWith(m);
-    });
-  });
-  // Live version and download links from GitHub, cached for an hour (GitHub allows 60 requests/hour per IP).
-  var API='https://api.github.com/repos/scoreline001/rl-stats/releases/latest',key='gh:rel',now=Date.now();
-  function mb(n){return '('+(n/1048576).toFixed(0)+' MB)';}
-  function apply(rel){
-    if(rel.tag_name)document.querySelectorAll('.js-ver').forEach(function(e){e.textContent=rel.tag_name;});
-    (rel.assets||[]).forEach(function(a){
-      var k=/setup.*x64.*\.exe$/i.test(a.name)?'setup':/portable.*\.exe$/i.test(a.name)?'portable':null;
-      if(!k)return;
-      document.querySelectorAll('.js-'+k).forEach(function(e){e.href=a.browser_download_url;});
-      document.querySelectorAll('.js-'+k+'-size').forEach(function(e){e.textContent=mb(a.size);});
-    });
-  }
-  try{var hit=JSON.parse(localStorage.getItem(key)||'null');if(hit&&now-hit.t<3600000){apply(hit.d);return;}}catch(e){}
-  fetch(API,{headers:{Accept:'application/vnd.github+json'}}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-    try{localStorage.setItem(key,JSON.stringify({t:now,d:{tag_name:d.tag_name,assets:(d.assets||[]).map(function(a){return{name:a.name,size:a.size,browser_download_url:a.browser_download_url};})}}));}catch(e){}
-    apply(d);
-  }).catch(function(){});
-})();
-(function(){
-  // What changed in the version this page advertises. One entry per release; a
-  // version with no entry falls back to the release list on GitHub. Written by
-  // hand on purpose: the notes have to read the same whether or not the API
-  // answers, and they are the one place the page speaks in its own voice.
-  var NOTES={
-    'v1.1.1':{sub:'The arenas & Discord release — 24 October 2026',items:[
-      ['Every arena, named right','All fifty arenas now carry their real in-game name and their own picture — the ones the game reports but the app used to show as a bare asset name included.'],
-      ['Art for 48 of them','Pictures come from the game, the Rocket League Wiki and Liquipedia (CC BY-SA 3.0). Vent and Force Field have no published art, so they stay as colour tiles rather than a made-up image.'],
-      ['A bigger match drawer','Opening a match now gives you a wider panel, a larger score and the arena as a plate in the header.'],
-      ['Discord Rich Presence','Optional and off by default: your Discord profile shows the mode and live score during a game, then your last result and today\'s record. You bring your own Discord application ID, and the app never pretends to be Rocket League.'],
-      ['Starts with Windows','One checkbox in Settings launches scoreline when you sign in, so the first match of the day is recorded too.'],
-      ['The overview you know','The dashboard is back to its 1.1.0 layout: today, live, the six headline numbers, win rate by mode and the last 14 days.']
-    ]},
-    'v1.1.0':{sub:'The maps release — 12 October 2026',items:[
-      ['The arena, pictured','While you play, the live card sits on the arena the game just reported.'],
-      ['The recap keeps it','When the match ends, the summary stays on that arena as its backdrop.'],
-      ['History as banners','Every row of the match history is a banner of the arena it was played on, and the picture pushes in slowly when you point at one.'],
-      ['Shots','The compact stat line is G / A / S / Shots now.'],
-      ['Nothing invented','A match whose arena was never reported shows no picture at all, the same way the app never guesses a number.']
-    ]},
-    'v1.0.0':{sub:'The first release — 10 October 2026',items:[
-      ['Live scoreboard','The running score over the game, and a goal flash the moment a goal lands.'],
-      ['Match history','Every match written down as it ends, with filters and JSON / CSV export.'],
-      ['Teammates','Win rate with everyone you queued with — both numbers, not just the flattering one.']
-    ]}
-  };
-
-  var RELEASES='https://github.com/scoreline001/rl-stats/releases';
-  var dlg=document.getElementById('notes'),body=document.getElementById('notes-body'),sub=document.getElementById('notes-sub');
-
-  function currentTag(){
-    var el=document.querySelector('.js-ver'),t=el?el.textContent.trim():'';
-    if(!/^v?\d/.test(t))return '';
-    return t.charAt(0)==='v'?t:'v'+t;
-  }
-  function fill(){
-    var v=currentTag(),n=NOTES[v];
-    body.textContent='';
-    if(!n){
-      var miss=document.createElement('p');
-      miss.className='nfoot';miss.style.marginTop='0';
-      miss.textContent=v?('The notes for '+v+' are on GitHub.'):'Pick a release on GitHub to read its notes.';
-      body.appendChild(miss);
-      sub.textContent=v?v:'';
+  // Reveal sections as they scroll in. Purely decorative; without the observer
+  // (or with reduced motion) the content is simply visible.
+  (function () {
+    var nodes = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (var i = 0; i < nodes.length; i += 1) nodes[i].classList.add('in');
       return;
     }
-    sub.textContent=v+' · '+n.sub;
-    var ul=document.createElement('ul');
-    n.items.forEach(function(it){
-      var li=document.createElement('li'),b=document.createElement('b'),txt=document.createElement('span');
-      b.textContent=it[0];txt.textContent=it[1];
-      li.appendChild(b);li.appendChild(txt);ul.appendChild(li);
-    });
-    body.appendChild(ul);
-    var a=document.createElement('a'),foot=document.createElement('p');
-    foot.className='nfoot';
-    a.href=RELEASES+'/tag/'+v;
-    a.textContent='Sizes, hashes and every release on GitHub';
-    foot.appendChild(a);
-    body.appendChild(foot);
-  }
-  function openNotes(){
-    if(!dlg)return;
-    if(typeof dlg.showModal!=='function'){location.href=RELEASES;return;}
-    fill();
-    if(!dlg.open)dlg.showModal();
-    document.getElementById('notes-close').focus();
-  }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+    for (var j = 0; j < nodes.length; j += 1) io.observe(nodes[j]);
 
-  [].forEach.call(document.querySelectorAll('.js-notes'),function(b){b.addEventListener('click',openNotes);});
-  if(dlg){
-    document.getElementById('notes-close').addEventListener('click',function(){dlg.close();});
-    dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
-  }
-})();
+    setTimeout(function () {
+      if (!document.querySelector('.reveal.in')) {
+        for (var k = 0; k < nodes.length; k += 1) nodes[k].classList.add('in');
+      }
+    }, 1000);
+  })();
+
+  // Everything below is progressive enhancement: the page is complete and
+  // correct without it.
+  (function () {
+    var RELEASES = 'https://github.com/scoreline001/rl-stats/releases';
+    var API = 'https://api.github.com/repos/scoreline001/rl-stats/releases/latest';
+    var REPO = 'https://api.github.com/repos/scoreline001/rl-stats';
+
+    function mb(bytes) {
+      return (bytes / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB';
+    }
+    function setText(sel, text) {
+      document.querySelectorAll(sel).forEach(function (el) { el.textContent = text; });
+    }
+
+    fetch(API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rel) {
+        var tag = rel.tag_name || '';
+        if (tag) setText('.js-version', tag);
+
+        var setup = null;
+        var portable = null;
+        (rel.assets || []).forEach(function (a) {
+          if (!a || typeof a.name !== 'string') return;
+          if (/setup.*x64.*\.exe$/i.test(a.name)) setup = a;
+          else if (/portable.*\.exe$/i.test(a.name)) portable = a;
+        });
+
+        if (setup) {
+          setText('.js-setup-name', setup.name);
+          setText('.js-setup-size', mb(setup.size) + ' · start menu, uninstaller, auto-update');
+          document.querySelectorAll('.js-dl-setup').forEach(function (el) { el.href = setup.browser_download_url; });
+        }
+        if (portable) {
+          setText('.js-portable-name', portable.name);
+          setText('.js-portable-size', mb(portable.size) + ' · single file, nothing installed');
+          document.querySelectorAll('.js-dl-portable').forEach(function (el) { el.href = portable.browser_download_url; });
+        }
+
+        if (rel.published_at) {
+          var d = new Date(rel.published_at);
+          var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          var note = 'Released ' + d.getUTCDate() + ' ' + months[d.getUTCMonth()] + ' ' + d.getUTCFullYear() +
+            ' — <a href="' + RELEASES + '">scoreline001/rl-stats</a>.';
+          var el = document.querySelector('.js-date');
+          if (el) el.innerHTML = note;
+        }
+      })
+      .catch(function () { /* offline or rate-limited: keep the static values */ });
+
+    fetch(REPO)
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (repo) {
+        if (typeof repo.stargazers_count === 'number' && repo.stargazers_count > 0) {
+          setText('.js-stars', '\u2605 ' + repo.stargazers_count);
+        }
+      })
+      .catch(function () { /* no stars yet — leave the fallback */ });
+
+    var copyBtn = document.getElementById('copy-link');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var text = RELEASES + '/latest';
+        var done = function () {
+          var label = document.getElementById('copy-link-text');
+          if (!label) return;
+          var old = label.textContent;
+          label.textContent = 'Copied!';
+          setTimeout(function () { label.textContent = old; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, done);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) { /* best effort */ }
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+    }
+
+    var lb = document.getElementById('lightbox');
+    if (lb) {
+      var lbImg = lb.querySelector('img');
+      var lastFocus = null;
+      var open = function (src, alt) {
+        lastFocus = document.activeElement;
+        lbImg.src = src;
+        lbImg.alt = alt || '';
+        lb.hidden = false;
+        lb.querySelector('.lb-close').focus();
+      };
+      var close = function () {
+        lb.hidden = true;
+        lbImg.src = '';
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      };
+      document.querySelectorAll('.shot-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var img = btn.querySelector('img');
+          open(btn.dataset.full || (img && img.src), img && img.alt);
+        });
+      });
+      lb.addEventListener('click', function (e) { if (e.target === lb || e.target === lbImg) close(); });
+      lb.querySelector('.lb-close').addEventListener('click', close);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
+    }
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+    if ('IntersectionObserver' in window && links.length) {
+      var map = {};
+      links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            links.forEach(function (a) { a.removeAttribute('aria-current'); });
+            var a = map[en.target.id];
+            if (a) a.setAttribute('aria-current', 'true');
+          }
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      Object.keys(map).forEach(function (id) {
+        var sec = document.getElementById(id);
+        if (sec) spy.observe(sec);
+      });
+    }
+
+    var totop = document.getElementById('totop');
+    var mcta = document.getElementById('mcta');
+    var nav = document.getElementById('nav');
+    var hero = document.querySelector('.hero');
+    var onScroll = function () {
+      var y = window.scrollY || window.pageYOffset;
+      if (totop) totop.classList.toggle('show', y > 900);
+      if (mcta && hero) mcta.classList.toggle('show', y > hero.offsetHeight * 0.8);
+      if (nav) nav.classList.toggle('stuck', y > 8);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    if (totop) {
+      totop.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    }
+  })();
 </script>
+
 </body>
 </html>
