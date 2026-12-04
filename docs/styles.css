@@ -463,7 +463,9 @@ code {
   box-shadow: var(--shadow);
 }
 
-.cell-wide { grid-column: span 4; }
+/* The two cards that carry a screenshot sit side by side, so neither is
+   stretched to match the other's height. */
+.cell-wide { grid-column: span 3; }
 
 /* A full-width card, so a short final feature never leaves dead columns. */
 .cell-6 { grid-column: 1 / -1; }
