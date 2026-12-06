@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>scoreline — RL Stats · Rocket League win/loss tracker</title>
 <meta name="description" content="scoreline reads the stats Rocket League already exports and turns them into a clean match history: win rate, streaks, goals, teammates and a live scoreboard. Read-only, on your PC, no account." />
-<meta name="theme-color" content="#0a0d12" />
+<meta name="theme-color" content="#0b0908" />
 <meta name="color-scheme" content="dark" />
 <link rel="canonical" href="https://scoreline001.github.io/rl-stats/" />
 <link rel="icon" type="image/png" href="logo-64.png?v=2" />
@@ -23,7 +23,7 @@
 <!-- The reveal animation only ever hides content while JS is running: the "js"
      class gates it, and a timer un-hides everything as a safety net. -->
 <script>document.documentElement.classList.add('js');</script>
-<link rel="stylesheet" href="styles.css?v=5" />
+<link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
 
@@ -46,8 +46,10 @@
     <nav class="nav-links" aria-label="Sections">
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
+      <a href="#anticheat">Anti-cheat</a>
       <a href="#screens">Screenshots</a>
       <a href="#straight">Straight talk</a>
+      <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="nav-actions">
@@ -69,7 +71,7 @@
       <div class="hero-copy">
         <div class="pill">
           <span class="dot" aria-hidden="true"></span>
-          <span class="js-version">v2.0.0</span>
+          <span class="js-version">v2.1.0</span>
           <span class="pill-sep" aria-hidden="true">·</span>
           <span>out now on GitHub</span>
         </div>
@@ -89,8 +91,8 @@
         <ul class="chips" aria-label="At a glance">
           <li>Free</li>
           <li>Windows 10 / 11 · 64-bit</li>
-          <li>English &amp; Français</li>
-          <li class="chip-good">Read-only</li>
+          <li>10 languages · العربية</li>
+          <li class="chip-good">Works with anti-cheat</li>
         </ul>
       </div>
 
@@ -112,7 +114,7 @@
       <div class="fact"><span class="fact-n">50</span><span class="fact-l">arenas named and drawn</span></div>
       <div class="fact"><span class="fact-n">0</span><span class="fact-l">processes attached to the game</span></div>
       <div class="fact"><span class="fact-n">0</span><span class="fact-l">accounts to create</span></div>
-      <div class="fact"><span class="fact-n">2</span><span class="fact-l">languages, English &amp; French</span></div>
+      <div class="fact"><span class="fact-n">10</span><span class="fact-l">languages, Arabic included</span></div>
     </div>
   </section>
 
@@ -232,6 +234,61 @@
     </div>
   </section>
 
+  <!-- ── Anti-cheat ───────────────────────────────────────────────────── -->
+  <section class="section" id="anticheat">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Anti-cheat</span>
+        <h2>The first tracker that works <em>with</em> anti-cheat.</h2>
+        <p>Rocket League is protected by Easy Anti-Cheat. scoreline was built around that fact instead of against it: it never loads into the game, never reads its memory and never edits a game file, so the anti-cheat has nothing of ours to look at.</p>
+      </div>
+
+      <div class="honest honest-3">
+        <article class="card reveal">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            No DLL, no injection
+          </h3>
+          <p>Nothing of scoreline is loaded inside Rocket League. No module is injected, no process is attached, no game memory is opened — the game runs exactly as it shipped.</p>
+        </article>
+        <article class="card reveal">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg>
+            One read-only socket
+          </h3>
+          <p>scoreline listens to the stats socket Rocket League itself opens on localhost and reads what the game chooses to publish. That socket is the game's own feature, not a hole opened by the tracker.</p>
+        </article>
+        <article class="card reveal">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 18v2"/></svg>
+            A separate window
+          </h3>
+          <p>The app is its own window beside the game, and the overlay is a second always-on-top window. Neither one hooks the renderer, so nothing appears inside the game's own screen.</p>
+        </article>
+      </div>
+
+      <ul class="limits reveal">
+        <li><strong>What it does read:</strong> the local stats socket, plus Rocket League's own <code>TAStatsAPI.ini</code> so it knows where the game is installed.</li>
+        <li><strong>What it writes:</strong> matches and settings in <code>%APPDATA%\scoreline</code> on your PC — never in the game's folder.</li>
+        <li><strong>Not an official ruling:</strong> no tracker can promise what a future anti-cheat update will do. This one can promise it adds nothing to the game process for one to find.</li>
+      </ul>
+
+      <div class="lang-strip reveal" aria-label="Supported languages">
+        <span class="lang-chip">English</span>
+        <span class="lang-chip">Français</span>
+        <span class="lang-chip">Español</span>
+        <span class="lang-chip">Deutsch</span>
+        <span class="lang-chip">Italiano</span>
+        <span class="lang-chip">Português</span>
+        <span class="lang-chip">Nederlands</span>
+        <span class="lang-chip">Türkçe</span>
+        <span class="lang-chip">Polski</span>
+        <span class="lang-chip lang-chip-ar" lang="ar" dir="rtl">العربية</span>
+      </div>
+      <p class="langs-note reveal">Ten languages, each with its flag. Arabic is the one right-to-left language, and it mirrors the entire interface — the bar, every table and card, the drawers and the overlay — instead of being dropped into a left-to-right layout.</p>
+    </div>
+  </section>
+
   <!-- ── Screenshots ──────────────────────────────────────────────────── -->
   <section class="section" id="screens">
     <div class="wrap">
@@ -311,6 +368,35 @@
     </div>
   </section>
 
+  <!-- ── Pricing ──────────────────────────────────────────────────────── -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2>One price. Free.</h2>
+        <p>No subscription, no account, no upsell and no "pro" build held back for later. The download is the whole product.</p>
+      </div>
+
+      <div class="plan reveal">
+        <div>
+          <span class="plan-name">scoreline, everything</span>
+          <span class="plan-price">Free</span>
+          <span class="plan-note">Windows 10 / 11 · 64-bit · installer or portable</span>
+        </div>
+        <ul class="plan-list">
+          <li>Every feature on this page, in the same build</li>
+          <li>Ten languages, including العربية</li>
+          <li>Offline, read-only, no account</li>
+          <li>JSON and CSV export of your whole history</li>
+          <li>Auto-updates, or a portable file that installs nothing</li>
+        </ul>
+        <div class="plan-cta">
+          <a class="btn btn-primary" href="#download">Download for Windows</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── Download ─────────────────────────────────────────────────────── -->
   <section class="section" id="download">
     <div class="wrap">
@@ -324,7 +410,7 @@
         <div class="dl-choices">
           <div class="dl-choice">
             <span class="dl-k">Installer <em>recommended</em></span>
-            <span class="dl-v js-setup-name">scoreline-setup-2.0.0-x64.exe</span>
+            <span class="dl-v js-setup-name">scoreline-setup-2.1.0-x64.exe</span>
             <span class="dl-meta js-setup-size">start menu, uninstaller, auto-update</span>
             <a class="btn btn-primary js-dl-setup" href="https://github.com/scoreline001/rl-stats/releases/latest">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
@@ -333,7 +419,7 @@
           </div>
           <div class="dl-choice">
             <span class="dl-k">Portable</span>
-            <span class="dl-v js-portable-name">scoreline-2.0.0-portable.exe</span>
+            <span class="dl-v js-portable-name">scoreline-2.1.0-portable.exe</span>
             <span class="dl-meta js-portable-size">single file, nothing installed</span>
             <a class="btn js-dl-portable" href="https://github.com/scoreline001/rl-stats/releases/latest">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
@@ -343,7 +429,7 @@
         </div>
 
         <div class="download-foot">
-          <span class="pill"><span class="dot" aria-hidden="true"></span><span class="js-version">v2.0.0</span></span>
+          <span class="pill"><span class="dot" aria-hidden="true"></span><span class="js-version">v2.1.0</span></span>
           <button class="btn btn-ghost btn-sm" type="button" id="copy-link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span id="copy-link-text">Copy download link</span>
@@ -384,7 +470,7 @@
         </details>
         <details class="q reveal">
           <summary>What languages does it support?</summary>
-          <div class="a"><p>English and French, switchable in Settings.</p></div>
+          <div class="a"><p>Ten, switchable from the bar or in Settings: English, Français, Español, Deutsch, Italiano, Português (Brasil), Nederlands, Türkçe, Polski and العربية. Arabic mirrors the whole interface — tables, cards and the overlay — not just the words.</p></div>
         </details>
         <details class="q reveal">
           <summary>How does auto-update work?</summary>
@@ -414,7 +500,9 @@
       </a>
       <nav class="foot-links" aria-label="Footer">
         <a href="#features">Features</a>
+        <a href="#anticheat">Anti-cheat</a>
         <a href="#screens">Screenshots</a>
+        <a href="#pricing">Pricing</a>
         <a href="#download">Download</a>
         <a href="#faq">FAQ</a>
         <a href="https://github.com/scoreline001/rl-stats" target="_blank" rel="noopener">GitHub</a>
@@ -427,7 +515,7 @@
     <p class="fine fine-strong">
       <span class="made">Made by Youssef</span>
       <span class="sep" aria-hidden="true">·</span>
-      <span class="js-version faint">v2.0.0</span>
+      <span class="js-version faint">v2.1.0</span>
       <span class="sep" aria-hidden="true">·</span>
       <span class="copyright faint">© 2026 Cl4s1qu3. All rights reserved.</span>
     </p>
